@@ -1,0 +1,166 @@
+% !TEX program = pdflatex
+\documentclass[12pt]{article}
+\usepackage{geometry}
+\usepackage{CJKutf8}
+\usepackage[normalem]{ulem}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{pgfkeys}
+
+\geometry{
+  paper=a4paper,
+  top=2.54cm,
+  bottom=2.54cm,
+  left=3.18cm,
+  right=3.18cm
+}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0pt}
+\renewcommand{\normalsize}{\fontsize{12pt}{20pt}\selectfont}
+\normalsize
+
+% Table helpers
+\setlength{\tabcolsep}{1.9mm}
+\setlength{\arrayrulewidth}{0.5pt}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{M}[1]{>{\centering\arraybackslash}m{#1}} % center with vertical middle
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% Column widths scaled from the original DOCX (sum = 1.0)
+\newlength{\ContentWidth}
+\newlength{\ColA}
+\newlength{\ColB}
+\newlength{\ColC}
+\newlength{\ColD}
+\newlength{\ColE}
+\newlength{\ColF}
+\newlength{\ColDEF}
+\newlength{\ColTotal}
+% Use the full text width so网格线只画一次不留额外空白，避免边缘位置叠线变粗
+\setlength{\ContentWidth}{\dimexpr\textwidth-12\tabcolsep-7\arrayrulewidth\relax}
+\setlength{\ColA}{0.10\ContentWidth} % 标签1宽度
+\setlength{\ColB}{0.28\ContentWidth} % 值1宽度（与ColF对称）
+\setlength{\ColC}{0.05\ContentWidth} % 标签2宽度
+\setlength{\ColD}{0.19\ContentWidth} % 值2宽度
+\setlength{\ColE}{0.10\ContentWidth} % 标签3宽度（与ColA对称）
+\setlength{\ColF}{0.28\ContentWidth} % 值3宽度（与ColB对称）
+\setlength{\ColDEF}{\dimexpr\ColD+\ColE+\ColF\relax}
+\setlength{\ColTotal}{\ContentWidth}
+
+% Content placeholders managed via key-value interface
+\newcommand{\FieldCollege}{}
+\newcommand{\FieldWeekNumber}{}
+\newcommand{\FieldMajor}{}
+\newcommand{\FieldProjectTitle}{}
+\newcommand{\FieldStudentName}{}
+\newcommand{\FieldStudentID}{}
+\newcommand{\FieldAdvisor}{}
+\newcommand{\MainWorkContent}{}
+\newcommand{\IssueContent}{}
+\newcommand{\PlanContent}{}
+\newcommand{\AdvisorOpinion}{}
+
+\pgfkeys{
+  /weeklylog/.is family,
+  /weeklylog,
+  reset/.style={/weeklylog/.cd,
+    college = {},
+    week = {},
+    major = {},
+    title = {},
+    student = {},
+    id = {},
+    advisor = {},
+    work = {},
+    issue = {},
+    plan = {},
+    opinion = {}
+  },
+  college/.code={\renewcommand*{\FieldCollege}{#1}},
+  week/.code={\renewcommand*{\FieldWeekNumber}{#1}},
+  major/.code={\renewcommand*{\FieldMajor}{#1}},
+  title/.code={\renewcommand*{\FieldProjectTitle}{#1}},
+  student/.code={\renewcommand*{\FieldStudentName}{#1}},
+  id/.code={\renewcommand*{\FieldStudentID}{#1}},
+  advisor/.code={\renewcommand*{\FieldAdvisor}{#1}},
+  work/.code={\renewcommand*{\MainWorkContent}{#1}},
+  issue/.code={\renewcommand*{\IssueContent}{#1}},
+  plan/.code={\renewcommand*{\PlanContent}{#1}},
+  opinion/.code={\renewcommand*{\AdvisorOpinion}{#1}}
+}
+
+\newcommand{\WeeklyLogEntry}[1]{%
+  \pgfkeys{/weeklylog/reset}%
+  \pgfkeys{/weeklylog/.cd, #1}%
+}
+
+\newsavebox{\SectionBoxTmp}
+\newcommand{\SectionBox}[2]{% #1 min height; expands if content taller
+  \setbox\SectionBoxTmp=\vbox{\begin{minipage}[t]{\linewidth}#2\end{minipage}}%
+  \dimen0=\dimexpr\ht\SectionBoxTmp+\dp\SectionBoxTmp\relax
+  \ifdim\dimen0<#1
+    \vbox to #1{\unvbox\SectionBoxTmp\vfill}%
+  \else
+    \unvbox\SectionBoxTmp
+  \fi}
+
+% 简化全宽行的写法，保证每段只画一条横线避免线条叠加
+\newcommand{\FullRowHeading}[1]{\multicolumn{6}{|L{\ColTotal}|}{\textbf{#1}}\\\hline}
+\newcommand{\FullRowContent}[2]{\multicolumn{6}{|L{\ColTotal}|}{\SectionBox{#1}{#2}}\\\hline}
+\newcommand{\FullRow}[3]{%
+  \FullRowHeading{#1}%
+  \FullRowContent{#2}{#3}%
+}
+
+\newcommand{\CollegeSlot}{\uline{\makebox[4em][c]{\FieldCollege}}}
+\newcommand{\WeekSlot}{\makebox[4em][c]{\FieldWeekNumber}}
+\newcommand{\TitleFont}{\fontsize{21pt}{28pt}\selectfont}
+\newcommand{\songti}{\CJKfamily{gbsn}}
+
+\WeeklyLogEntry{%
+college = 电子工程,
+week = 1,
+major = 电子信息工程,
+title = {基于视觉的无人机自主巡检系统研发},
+student = 张三,
+id = 2021001234,
+advisor = 李四,
+work = {本周完成巡检系统整体方案确定，搭建飞控仿真环境，整理现场数据，并实现了基础识别网络的初步训练。},
+issue = {弱光场景图像噪声较大导致识别精度下降，计划通过图像增强与夜间样本扩充来解决。},
+plan = {继续完善识别网络、补采夜间样本，完成路径规划算法仿真，并准备阶段性汇报材料。},
+opinion = {
+  学生进展顺利，注意数据标注规范与飞行安全。\\[0.6cm]
+  \makebox[\linewidth][r]{%
+    指导教师（签名）：\hspace{0.8em}\raisebox{-0.4cm}{\includegraphics[width=2.8cm]{sign.jpg}}}
+}
+}
+
+\begin{document}
+\begin{CJK*}{UTF8}{gbsn}
+\songti
+\normalsize
+\thispagestyle{empty}
+
+\begin{center}
+  {\bfseries\TitleFont\CollegeSlot\,学院毕业设计（论文）周记\quad 第\,\WeekSlot\,周}
+\end{center}
+
+\vspace{0.3em}
+
+\begin{center}
+\begin{tabular}{|M{\ColA}|M{\ColB}|M{\ColC}|M{\ColD}|M{\ColE}|M{\ColF}|}
+\hline
+\textbf{专业} & \FieldMajor & \textbf{题目} & \multicolumn{3}{M{\ColDEF}|}{\FieldProjectTitle} \\
+\hline
+\textbf{学生姓名} & \FieldStudentName & \textbf{学号} & \FieldStudentID & \textbf{指导教师} & \FieldAdvisor \\
+\hline
+\FullRow{1. 主要工作内容和进展}{3.8cm}{\MainWorkContent}
+\FullRow{2. 存在的主要问题和解决办法与思路}{2cm}{\IssueContent}
+\FullRow{3. 下周工作计划}{2.4cm}{\PlanContent}
+\FullRow{4. 导师意见}{2.2cm}{\AdvisorOpinion}
+\end{tabular}
+\end{center}
+
+\end{CJK*}
+\end{document}
